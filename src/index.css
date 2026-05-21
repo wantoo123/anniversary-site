@@ -1,0 +1,85 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@500;600;700&display=swap');
+
+:root {
+  --bg:
+    radial-gradient(circle at top, rgba(255, 239, 229, 0.95), rgba(249, 238, 231, 0.88) 28%, rgba(244, 231, 224, 0.94) 58%, #f0e5de 100%);
+  --panel: rgba(255, 250, 246, 0.66);
+  --line: rgba(151, 111, 92, 0.12);
+  --ink-strong: #32231f;
+  --ink-soft: #725651;
+  --ink-muted: #947771;
+  --accent-strong: #a75661;
+  --panel-shadow:
+    0 32px 80px rgba(150, 102, 82, 0.14),
+    0 8px 26px rgba(170, 124, 103, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.64);
+  --sans:
+    Inter, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  --display-sans:
+    Inter, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  --serif:
+    'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+
+  font-family: var(--sans);
+  line-height: 1.5;
+  font-weight: 400;
+  color: var(--ink-soft);
+  background: #f1e6df;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bg);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.32), transparent 26%),
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.38), transparent 30%);
+  mix-blend-mode: screen;
+  opacity: 0.75;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  appearance: none;
+}
+
+input,
+textarea,
+[contenteditable='true'] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+}
