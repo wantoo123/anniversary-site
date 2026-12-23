@@ -1,0 +1,17 @@
+.git
+.github
+.vscode
+.idea
+node_modules
+dist
+dist-ssr
+data
+.e2e-data
+.env
+.env.*
+!.env.example
+*.log
+*.local
+sealbox
+sealbox.exe
+.DS_Store

@@ -10,10 +10,10 @@ import WaxSeal from './WaxSeal'
 type LetterDialogProps = {
   gift: Gift
   letter: GiftLetter
-  opened: ReadonlySet<string>
+  opened: ReadonlySet<number>
   now: Date
   onClose: () => void
-  onOpenLetter: (id: string) => void
+  onOpenLetter: (id: number) => void
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -123,7 +123,7 @@ export default function LetterDialog({ gift, letter, opened, now, onClose, onOpe
             <LetterBlocks blocks={letter.blocks} />
           </div>
           <footer className="letter__sign">
-            <span className="letter__signoff">{letter.signoff ?? gift.sender}</span>
+            <span className="letter__signoff">{letter.signoff || gift.sender}</span>
           </footer>
         </motion.article>
 

@@ -9,7 +9,7 @@ type EnvelopeProps = {
   opened: boolean
   now: Date
   nudged: boolean
-  onOpen: (id: string) => void
+  onOpen: (id: number) => void
   onLocked: (letter: GiftLetter) => void
   onNudgeEnd: () => void
 }

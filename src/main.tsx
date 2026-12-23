@@ -11,6 +11,8 @@ import './styles/base.css'
 import './styles/cover.css'
 import './styles/box.css'
 import './styles/letter.css'
+import './styles/public-states.css'
+import './styles/admin.css'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(

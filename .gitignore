@@ -12,6 +12,13 @@ dist
 dist-ssr
 *.local
 
+# Runtime data and secrets
+data/
+.e2e-data/
+.env
+sealbox
+sealbox.exe
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

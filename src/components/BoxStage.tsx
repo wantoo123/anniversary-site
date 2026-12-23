@@ -10,15 +10,15 @@ import WaxSeal from './WaxSeal'
 type BoxStageProps = {
   gift: Gift
   now: Date
-  opened: ReadonlySet<string>
-  onOpenLetter: (id: string) => void
+  opened: ReadonlySet<number>
+  onOpenLetter: (id: number) => void
   onBack: () => void
 }
 
 export default function BoxStage({ gift, now, opened, onOpenLetter, onBack }: BoxStageProps) {
   const reduce = useReducedMotion()
   const [notice, setNotice] = useState<string | null>(null)
-  const [nudgedId, setNudgedId] = useState<string | null>(null)
+  const [nudgedId, setNudgedId] = useState<number | null>(null)
   const noticeTimer = useRef<number | null>(null)
 
   useEffect(

@@ -1,15 +1,17 @@
 {
   "name": "sealbox",
   "private": true,
-  "version": "0.1.0",
-  "description": "A sealed-letter gift box you can fill and deploy for someone you care about.",
+  "version": "0.2.0",
+  "description": "A sealed-letter gift box with a Go + SQLite backend and an admin desk.",
   "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "start": "go run .",
+    "test:server": "go test ./server"
   },
   "dependencies": {
     "@fontsource-variable/noto-serif-sc": "^5.3.2",
