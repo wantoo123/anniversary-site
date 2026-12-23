@@ -1,0 +1,43 @@
+:root {
+  color-scheme: dark;
+
+  /* 朱漆信匣的暗色舞台 */
+  --stage-950: #0e0607;
+  --stage-900: #1a0c0f;
+  --stage-800: #241114;
+  --stage-700: #33171a;
+  --stage-600: #432025;
+
+  /* 信笺纸色 */
+  --cream-50: #fbf7ec;
+  --cream-100: #f4eddc;
+  --cream-200: #eadfc7;
+  --cream-300: #d8c7a6;
+  --cream-400: #b9a681;
+
+  /* 纸上的墨色 */
+  --ink-900: #241e17;
+  --ink-700: #3f3529;
+  --ink-500: #6a5c49;
+
+  /* 唯一的强调色：火漆朱红 */
+  --wax-400: #cf5543;
+  --wax-500: #b63b2c;
+  --wax-600: #992c20;
+  --wax-700: #741d15;
+
+  /* 暗色舞台上的文字 */
+  --on-stage: #f4eadb;
+  --on-stage-soft: #d3bfb5;
+  --on-stage-mute: #a78f87;
+
+  --font-display: 'Noto Serif SC Variable', 'Songti SC', 'STSong', 'SimSun', serif;
+  --font-letter: 'LXGW WenKai', 'Kaiti SC', 'STKaiti', 'KaiTi', serif;
+  --font-latin: 'EB Garamond', 'Times New Roman', Georgia, serif;
+
+  --radius-paper: 3px;
+  --radius-pill: 999px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+}

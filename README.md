@@ -1,159 +1,89 @@
-# 纪念日网站 Anniversary Site
+# Sealbox · 封信匣
 
-一个基于 `React + TypeScript + Vite` 构建的纪念日展示网站。
+一只封着火漆的信匣：把想说的话写成几封信，封进网页里，交给某个人一封一封拆开。
 
-用户在首页输入生日后，页面会跳转到结果页，自动计算并展示最近的五个纪念日，例如下一场生日、整岁生日、出生第 `10000` 天等。整个项目以 `warm / soft` 的视觉语言为基础，强调沉浸式展示、动效反馈和完整的交互体验，而不是简单的信息罗列。
+收礼的人打开链接，先看到一只封了火漆的信封；按下火漆，匣子里躺着几封贴着编号火漆的信。挑一封拆开，信纸上有字、有照片、有点歌条；读完了放回匣中。其中几封可以封上未来的日期，到日子才启封，让这份礼物一直延续到下一个纪念日。
 
-## 项目亮点
+这是一个**纯静态的开源模板**：不需要后端和数据库，fork 之后只改 `content/` 就能变成你自己的礼物盒。
 
-- 双页面结构：首页负责输入生日，结果页负责纪念日舞台展示
-- 自动计算最近五个纪念日，并按距离今天的远近排序
-- 支持下一场生日、整岁节点、千日/万日等里程碑计算
-- 使用全局点击特效 `ClickSpark`，任意页面点击都有反馈
-- 使用 React Bits 风格组件营造动态氛围，包括流动背景与文字动效
-- 页面切换带有过渡动画，输入到结果的体验更完整
-- 针对移动端做了单独布局优化，不是简单缩放桌面版
-- 已处理连续点击导致文字误选的问题，同时保留输入框正常编辑
+## 特性
 
-## 页面结构
-
-### 首页
-
-- 手动输入生日，格式为 `YYYY-MM-DD`
-- 支持回填上一次输入的生日
-- 输入校验包括空值、非法日期、晚于今天的日期
-- 点击“获取纪念日”后跳转到结果页
-
-### 结果页
-
-- 顶部展示当前生日信息
-- 主舞台突出显示最近的一个纪念日
-- 下方以时间流的方式展示最近五个纪念日
-- 包含倒计时、日期、进度、备注等辅助信息
-
-## 纪念日规则
-
-项目当前会从以下类型中挑选最近的节点，并取最近五个展示：
-
-- 下一场生日
-- 特殊整岁生日，如 `18` 岁、`20` 岁、`21` 岁，以及后续整 `5` 岁节点
-- 出生后若干“第 N 天”纪念日
-- 重点天数节点，如 `1000`、`1314`、`5000`、`7777`、`8888`、`9999`、`10000`、`11111`、`12345` 等
-
-核心计算逻辑位于 [anniversary.ts](file:///d:/test/trae-test/temp/anniversary-site/src/lib/anniversary.ts)。
-
-## 技术栈
-
-- `React 19`
-- `TypeScript`
-- `Vite`
-- `React Router`
-- `Framer Motion`
-- `OGL`
-- `Lucide React`
-
-## 视觉与动效
-
-项目当前使用了以下几个关键动效模块：
-
-- `Aurora`：基于 `OGL` 的流动背景
-- `GradientText`：渐变文字效果
-- `DecryptedText`：解密式文字显现
-- `ClickSpark`：全局点击火花特效
-- `AnimatePresence + motion`：路由切换与区块入场动画
-
-相关组件位于 [reactbits](file:///d:/test/trae-test/temp/anniversary-site/src/components/reactbits)。
+- **手机优先**：按「在微信里收到链接、在微信内置浏览器打开」来设计。信封单列排布、信纸整宽、底部通栏操作按钮；锁定提示是底部悬浮气泡，滚到第六封也看得见；适配刘海安全区、旧版 WebView 的视口高度回退与 `touch-action`。
+- 桌面端是同一套物件的宽屏双栏版：左边标题与导语，右边一只封了火漆的大信封。
+- 封面、匣中、信纸三层体验：按下火漆、挑信拆封、读信放回
+- 内容与代码分离：文字、日期、照片都在 `content/gift.ts` 和 `content/photos/`
+- 日期锁：`unlockAt` 让某封信到指定日期才拆得开，显示暗紫墨色封蜡、锁标记与倒计时
+- 拆封进度：拆过的信和进度存在浏览器 `localStorage`，回访时可以「直接进匣」
+- 信纸内容块：正文、引语、胶带照片、点歌条、落款，可自由组合
+- 无障碍与降级：对话框焦点管理、Esc 关闭、Tab 焦点圈定，尊重 `prefers-reduced-motion`
+- 字体本地打包、按需分片加载：思源宋体、霞鹜文楷、EB Garamond
+- 微信分享：`index.html` 里带 `og:title`、`og:description` 与 `description`，链接发进聊天窗口时能带出标题和一句说明
 
 ## 快速开始
 
-### 1. 安装依赖
-
 ```bash
 npm install
-```
-
-### 2. 启动开发环境
-
-```bash
 npm run dev
 ```
 
-### 3. 构建生产版本
+## 把它变成你的礼物盒
 
-```bash
-npm run build
-```
+1. 改 `content/gift.ts`：`id`、称呼、封面文案、信件与启封日期。字段说明见 [content/README.md](content/README.md)。
+2. 把照片放进 `content/photos/`，在 `content/gift.ts` 里 `import` 引用；也可以直接写外部图片地址。
+3. 可选但建议：改 `index.html` 里的 `<title>`、`description`、`og:title`、`og:description`（发到微信聊天里时，链接卡片读的是这里）。页面运行时的标签页标题会自动跟随 `gift.cover`。
+4. `npm run build`，把 `dist/` 部署出去，把链接发给那个人。
 
-### 4. 本地预览生产构建
+## 部署
 
-```bash
-npm run preview
-```
+- **Vercel / Netlify / Cloudflare Pages**：构建命令 `npm run build`，输出目录 `dist`。
+- **GitHub Pages**：上传构建产物即可。`vite.config.ts` 已设置 `base: './'`，放在仓库子路径下也能正常加载资源和照片。
 
-## 可用脚本
+## 隐私与限制（请先读）
 
-- `npm run dev`：启动 Vite 开发服务器
-- `npm run build`：执行 TypeScript 构建并打包
-- `npm run preview`：预览生产构建结果
-- `npm run lint`：运行 ESLint
+- 「到日子才能拆」是**界面层的约定**：数据就在前端，改系统时间或翻看源码可以绕过。它约束的是仪式感，不是安全。
+- 拆封进度只保存在收礼人当前浏览器的 `localStorage` 里；换设备或清缓存后会回到未拆状态，但信仍可重读，照片和文字不受影响。
+- 模板仓库只放示例内容；真实的情话和照片请放在你自己的仓库或私有部署里。
+- 示例里的照片来自 Unsplash（Unsplash License），人物为模特，与文字故事无关。
+- 往公开仓库放照片前，确认你有权发布它。
 
 ## 目录结构
 
 ```text
-anniversary-site/
-├─ public/
-├─ src/
-│  ├─ assets/
-│  ├─ components/
-│  │  └─ reactbits/
-│  │     ├─ Aurora.tsx
-│  │     ├─ ClickSpark.tsx
-│  │     ├─ DecryptedText.tsx
-│  │     └─ GradientText.tsx
-│  ├─ lib/
-│  │  └─ anniversary.ts
-│  ├─ pages/
-│  │  ├─ HomePage.tsx
-│  │  └─ ResultPage.tsx
-│  ├─ App.tsx
-│  ├─ App.css
-│  ├─ index.css
-│  └─ main.tsx
-├─ package.json
-└─ vite.config.ts
+content/
+├─ gift.ts              礼物盒的全部内容
+├─ photos/              信件里的照片
+└─ README.md            内容字段说明
+src/
+├─ components/
+│  ├─ CoverStage.tsx    封面：封了火漆的大信封
+│  ├─ BoxStage.tsx      匣中：信封墙、进度、收尾
+│  ├─ Envelope.tsx      单只信封（未拆 / 已拆 / 未到日子）
+│  ├─ LetterDialog.tsx  信纸弹窗与键盘、焦点管理
+│  ├─ LetterBlocks.tsx  信纸内容块渲染
+│  └─ WaxSeal.tsx       火漆印
+├─ lib/
+│  ├─ gift.ts           类型、启封日期与下一封选择逻辑
+│  ├─ motion.ts         缓动常量
+│  └─ storage.ts        localStorage 读写
+├─ styles/
+│  ├─ tokens.css        颜色、字体、圆角等设计令牌
+│  ├─ base.css          重置、舞台背景、共享控件与火漆印
+│  ├─ cover.css         封面
+│  ├─ box.css           匣中与信封
+│  └─ letter.css        信纸与内容块
+├─ App.tsx
+└─ main.tsx
+public/favicon.svg
 ```
 
-## 关键文件说明
+## 素材与许可
 
-- [App.tsx](file:///d:/test/trae-test/temp/anniversary-site/src/App.tsx)：应用入口，负责全局点击特效与路由转场
-- [HomePage.tsx](file:///d:/test/trae-test/temp/anniversary-site/src/pages/HomePage.tsx)：首页输入与跳转逻辑
-- [ResultPage.tsx](file:///d:/test/trae-test/temp/anniversary-site/src/pages/ResultPage.tsx)：结果页展示与时间流编排
-- [anniversary.ts](file:///d:/test/trae-test/temp/anniversary-site/src/lib/anniversary.ts)：纪念日计算、日期解析和格式化
-- [App.css](file:///d:/test/trae-test/temp/anniversary-site/src/App.css)：主要布局、组件、动效和响应式样式
-- [index.css](file:///d:/test/trae-test/temp/anniversary-site/src/index.css)：全局样式与基础行为控制
-
-## 输入规则
-
-- 日期输入格式：`YYYY-MM-DD`
-- 生日必须早于或等于今天
-- 非法日期不会进入结果页
-- 生日会保存在 `localStorage` 中，键名为 `warm-soft-anniversary-birthday`
-
-## 当前交互优化
-
-- 页面禁止大部分文本被选中，避免连续点击特效时误选文字
-- 输入框仍允许正常选中、复制和编辑
-- 已修复生日输入时背景特效闪烁的问题
-- 已针对手机端做过结果页信息重排与首屏压缩
-
-## 适合继续扩展的方向
-
-- 结果页滚动联动高亮
-- 更强的时间轴点亮动画
-- 分享海报导出
-- 背景音乐开关
-- 更多个性化纪念日规则
-
-## 许可证
-
-当前项目未单独声明许可证，如需开源或商用，请按实际需求补充。
+- 示例照片（Unsplash License，经裁切与调色）：
+  - `content/photos/tea-flowers.jpg`：Vee O
+  - `content/photos/sparkler-woman.jpg`：Morgan Sessions
+  - `content/photos/sparkler-hands.jpg`：Kelley Bozarth
+  - `content/photos/bowl-hand.jpg`：Dominik Martin
+  - `content/photos/sunset-sea.jpg`：Kelly Sikkema
+- 字体：Noto Serif SC、LXGW WenKai（霞鹜文楷）、EB Garamond，均为 SIL Open Font License 1.1
+- 图标：Phosphor Icons（MIT）
+- 本项目代码：[MIT](LICENSE)

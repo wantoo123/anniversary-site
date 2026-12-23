@@ -1,0 +1,315 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--stage-950);
+  color: var(--on-stage);
+  font-family: var(--font-display);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+p,
+figure,
+blockquote {
+  margin: 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+::selection {
+  background: rgba(182, 59, 44, 0.34);
+}
+
+:focus-visible {
+  outline: 2px solid var(--wax-400);
+  outline-offset: 3px;
+}
+
+/* ---------- 应用舞台 ---------- */
+
+.app {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--stage-900);
+  isolation: isolate;
+}
+
+.app__lamp {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(56% 50% at 72% 36%, rgba(224, 132, 92, 0.2), transparent 70%),
+    radial-gradient(42% 42% at 14% 86%, rgba(150, 62, 72, 0.16), transparent 72%),
+    radial-gradient(130% 95% at 50% 8%, #341619 0%, #220e11 46%, #100708 100%);
+}
+
+.app__vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  box-shadow: inset 0 0 150px 26px rgba(0, 0, 0, 0.5);
+}
+
+.app__stage {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.stage {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.app__grain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: var(--noise);
+  background-size: 200px 200px;
+}
+
+/* ---------- 通用控件 ---------- */
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 2px;
+  font-family: var(--font-letter);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  color: var(--on-stage-soft);
+  transition: color 0.25s ease;
+}
+
+.text-link:hover {
+  color: var(--cream-50);
+}
+
+.num {
+  font-family: var(--font-latin);
+  font-size: 1.14em;
+  letter-spacing: 0.03em;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-letter);
+  font-size: 0.96rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  transition:
+    transform 0.2s ease,
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.btn--primary {
+  color: #fdf6e7;
+  border: 1px solid rgba(255, 220, 200, 0.22);
+  background: linear-gradient(180deg, var(--wax-500) 0%, var(--wax-600) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 226, 210, 0.32),
+    0 10px 24px -8px rgba(140, 40, 28, 0.55);
+}
+
+.btn--primary:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 226, 210, 0.38),
+    0 14px 30px -8px rgba(160, 48, 32, 0.65);
+}
+
+.btn--ghost {
+  color: var(--cream-100);
+  border: 1px solid rgba(236, 224, 201, 0.24);
+  background: rgba(236, 224, 201, 0.08);
+}
+
+.btn--ghost:hover {
+  border-color: rgba(236, 224, 201, 0.4);
+  background: rgba(236, 224, 201, 0.14);
+}
+
+/* ---------- 火漆印（封面、信封、信纸共用） ---------- */
+
+.wax-seal {
+  --seal-size: 52px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--seal-size);
+  height: var(--seal-size);
+}
+
+.wax-seal--sm {
+  --seal-size: 34px;
+}
+
+.wax-seal--md {
+  --seal-size: 52px;
+}
+
+.wax-seal--lg {
+  --seal-size: clamp(92px, 9.6vw, 126px);
+}
+
+.wax-seal__disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 46% 54% 52% 48% / 51% 47% 53% 49%;
+  background: radial-gradient(
+    circle at 32% 26%,
+    #e06855 0%,
+    #c04433 34%,
+    var(--wax-500) 52%,
+    var(--wax-600) 78%,
+    var(--wax-700) 100%
+  );
+  box-shadow:
+    inset 0 2px 2px rgba(255, 220, 200, 0.45),
+    inset 0 -5px 8px rgba(74, 15, 10, 0.55),
+    inset 0 0 0 3px rgba(122, 28, 20, 0.35),
+    0 2px 2px rgba(0, 0, 0, 0.45),
+    0 10px 18px -6px rgba(0, 0, 0, 0.55);
+}
+
+.wax-seal__disc::before {
+  content: '';
+  position: absolute;
+  inset: 17%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #c94b3a 0%, #ab3427 55%, #8a2319 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(70, 12, 8, 0.55),
+    0 1px 1px rgba(255, 214, 196, 0.28);
+}
+
+.wax-seal__char {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: calc(var(--seal-size) * 0.4);
+  line-height: 1;
+  color: #f8ead6;
+  text-shadow:
+    0 1px 1px rgba(70, 12, 8, 0.65),
+    0 0 1px rgba(70, 12, 8, 0.4);
+  transform: translateY(1px);
+}
+
+.wax-seal--sm .wax-seal__char {
+  font-size: calc(var(--seal-size) * 0.46);
+}
+
+/* 未到启封日期的信封用墨色封蜡 */
+.wax-seal--ink .wax-seal__disc {
+  background: radial-gradient(
+    circle at 32% 26%,
+    #6b5158 0%,
+    #513a42 36%,
+    #3d2a31 56%,
+    #2b1c22 80%,
+    #1f1418 100%
+  );
+  box-shadow:
+    inset 0 2px 2px rgba(236, 216, 220, 0.2),
+    inset 0 -5px 8px rgba(8, 4, 5, 0.6),
+    inset 0 0 0 3px rgba(16, 9, 11, 0.38),
+    0 2px 2px rgba(0, 0, 0, 0.45),
+    0 10px 18px -6px rgba(0, 0, 0, 0.55);
+}
+
+.wax-seal--ink .wax-seal__disc::before {
+  background: radial-gradient(circle at 36% 30%, #57414a 0%, #402e36 55%, #2c1e24 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.55),
+    0 1px 1px rgba(228, 208, 212, 0.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
