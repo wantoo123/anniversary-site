@@ -19,6 +19,12 @@ data/
 sealbox
 sealbox.exe
 
+# Design documents and style reference packs (local only)
+design.vetd/
+design-resources/
+*.vetd/
+
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

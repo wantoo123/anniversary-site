@@ -11,8 +11,8 @@ body {
   min-width: 320px;
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--stage-950);
-  color: var(--on-stage);
+  background: var(--vf-surface);
+  color: var(--vf-ink-900);
   font-family: var(--font-display);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -63,34 +63,43 @@ ul {
   outline-offset: 3px;
 }
 
-/* ---------- 应用舞台 ---------- */
+/* ---------- 前台光场（Diffuse Gradient 配色） ---------- */
 
 .app {
   position: relative;
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x: clip;
-  background: var(--stage-900);
+  background: var(--vf-surface);
+  color: var(--vf-ink-900);
+  color-scheme: light;
   isolation: isolate;
 }
 
-.app__lamp {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(56% 50% at 72% 36%, rgba(224, 132, 92, 0.2), transparent 70%),
-    radial-gradient(42% 42% at 14% 86%, rgba(150, 62, 72, 0.16), transparent 72%),
-    radial-gradient(130% 95% at 50% 8%, #341619 0%, #220e11 46%, #100708 100%);
+.app ::selection {
+  background: rgb(83 64 201 / 0.22);
 }
 
-.app__vignette {
+.app :focus-visible {
+  outline: 2px solid var(--vf-iris-500);
+  outline-offset: 3px;
+}
+
+/* 瓷青底上的一层柔焦光池：桌面四色，手机只留 blush + lilac */
+.app__pools {
   position: fixed;
-  inset: 0;
-  z-index: 1;
+  inset: -22%;
+  z-index: 0;
   pointer-events: none;
-  box-shadow: inset 0 0 150px 26px rgba(0, 0, 0, 0.5);
+  background: var(--vf-mesh);
+  filter: blur(var(--vf-blob-blur));
+}
+
+@media (max-width: 900px) {
+  .app__pools {
+    background: var(--vf-mesh-compact);
+    filter: blur(var(--vf-blob-blur-mobile));
+  }
 }
 
 .app__stage {
@@ -122,10 +131,10 @@ ul {
   inset: 0;
   z-index: 90;
   pointer-events: none;
-  opacity: 0.09;
+  opacity: var(--vf-grain-opacity);
   mix-blend-mode: overlay;
-  background-image: var(--noise);
-  background-size: 200px 200px;
+  background-image: var(--vf-grain-image);
+  background-size: var(--vf-grain-size) var(--vf-grain-size);
 }
 
 /* ---------- 通用控件 ---------- */
@@ -138,12 +147,12 @@ ul {
   font-family: var(--font-letter);
   font-size: 0.9rem;
   letter-spacing: 0.08em;
-  color: var(--on-stage-soft);
+  color: var(--vf-ink-700);
   transition: color 0.25s ease;
 }
 
 .text-link:hover {
-  color: var(--cream-50);
+  color: var(--vf-ink-900);
 }
 
 .num {
@@ -175,6 +184,7 @@ ul {
   transform: translateY(1px) scale(0.99);
 }
 
+/* 基础按钮保留给管理台登录页（原来的火漆红） */
 .btn--primary {
   color: #fdf6e7;
   border: 1px solid rgba(255, 220, 200, 0.22);
@@ -192,17 +202,36 @@ ul {
 }
 
 .btn--ghost {
-  color: var(--cream-100);
-  border: 1px solid rgba(236, 224, 201, 0.24);
-  background: rgba(236, 224, 201, 0.08);
+  color: var(--vf-ink-900);
+  border: 1px solid var(--vf-frost-border);
+  background: var(--vf-frost-fill-strong);
+  -webkit-backdrop-filter: blur(var(--vf-frost-blur-mobile)) saturate(var(--vf-frost-saturate));
+  backdrop-filter: blur(var(--vf-frost-blur-mobile)) saturate(var(--vf-frost-saturate));
+  box-shadow: var(--vf-shadow-sm);
 }
 
 .btn--ghost:hover {
-  border-color: rgba(236, 224, 201, 0.4);
-  background: rgba(236, 224, 201, 0.14);
+  box-shadow: var(--vf-shadow-md);
 }
 
-/* ---------- 火漆印（封面、信封、信纸共用） ---------- */
+/* 前台主按钮：原来的火漆红 → iris */
+.app .btn--primary {
+  color: #ffffff;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  background: linear-gradient(180deg, var(--vf-iris-500) 0%, var(--vf-iris-600) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.32),
+    0 10px 24px -8px rgb(66 46 176 / 0.5);
+}
+
+.app .btn--primary:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.38),
+    0 14px 30px -8px rgb(66 46 176 / 0.58);
+}
+
+/* ---------- 火漆印（形状沿用原设计） ---------- */
 
 .wax-seal {
   --seal-size: 52px;
@@ -226,6 +255,7 @@ ul {
   --seal-size: clamp(92px, 9.6vw, 126px);
 }
 
+/* 管理台登录页、空状态沿用原来的火漆红 */
 .wax-seal__disc {
   position: relative;
   display: grid;
@@ -278,7 +308,7 @@ ul {
   font-size: calc(var(--seal-size) * 0.46);
 }
 
-/* 未到启封日期的信封用墨色封蜡 */
+/* 未到启封日期的信封用墨色封蜡（管理台原样式） */
 .wax-seal--ink .wax-seal__disc {
   background: radial-gradient(
     circle at 32% 26%,
@@ -301,6 +331,69 @@ ul {
   box-shadow:
     inset 0 2px 3px rgba(0, 0, 0, 0.55),
     0 1px 1px rgba(228, 208, 212, 0.15);
+}
+
+/* 前台火漆：原来的形状，换成 Diffuse Gradient 的 iris 与夜墨 */
+.app .wax-seal__disc {
+  background: radial-gradient(
+    circle at 32% 26%,
+    #a297f6 0%,
+    #7a69e6 34%,
+    var(--vf-iris-500) 52%,
+    var(--vf-iris-600) 78%,
+    var(--vf-iris-700) 100%
+  );
+  box-shadow:
+    inset 0 2px 2px rgb(228 222 255 / 0.5),
+    inset 0 -5px 8px rgb(24 12 82 / 0.5),
+    inset 0 0 0 3px rgb(48 32 138 / 0.38),
+    0 2px 2px rgb(48 28 72 / 0.28),
+    0 10px 18px -6px rgb(48 28 72 / 0.36);
+}
+
+.app .wax-seal__disc::before {
+  background: radial-gradient(circle at 36% 30%, #7160de 0%, #5845cc 55%, #3f2fab 100%);
+  box-shadow:
+    inset 0 2px 3px rgb(22 10 78 / 0.5),
+    0 1px 1px rgb(228 222 255 / 0.3);
+}
+
+.app .wax-seal__char {
+  color: #f8f5ff;
+  text-shadow:
+    0 1px 1px rgb(24 12 80 / 0.6),
+    0 0 1px rgb(24 12 80 / 0.4);
+}
+
+.app .wax-seal--ink .wax-seal__disc {
+  background: radial-gradient(
+    circle at 32% 26%,
+    #a39bbb 0%,
+    #847ba3 36%,
+    #675f88 56%,
+    #50496f 80%,
+    #3d3758 100%
+  );
+  box-shadow:
+    inset 0 2px 2px rgb(238 234 250 / 0.26),
+    inset 0 -5px 8px rgb(20 16 40 / 0.55),
+    inset 0 0 0 3px rgb(30 24 56 / 0.36),
+    0 2px 2px rgb(48 28 72 / 0.28),
+    0 10px 18px -6px rgb(48 28 72 / 0.32);
+}
+
+.app .wax-seal--ink .wax-seal__disc::before {
+  background: radial-gradient(circle at 36% 30%, #857da4 0%, #6a628b 55%, #524b73 100%);
+  box-shadow:
+    inset 0 2px 3px rgb(14 10 30 / 0.5),
+    0 1px 1px rgb(232 228 248 / 0.18);
+}
+
+.app .wax-seal--ink .wax-seal__char {
+  color: #ece7f8;
+  text-shadow:
+    0 1px 1px rgb(20 16 40 / 0.6),
+    0 0 1px rgb(20 16 40 / 0.4);
 }
 
 @media (prefers-reduced-motion: reduce) {

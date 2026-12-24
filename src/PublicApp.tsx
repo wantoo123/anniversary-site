@@ -239,8 +239,7 @@ export default function PublicApp() {
 
   return (
     <div className="app">
-      <div className="app__lamp" aria-hidden="true" />
-      <div className="app__vignette" aria-hidden="true" />
+      <div className="app__pools" aria-hidden="true" />
 
       <main className="app__stage">
         {token ? (
