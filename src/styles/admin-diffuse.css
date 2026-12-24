@@ -17,6 +17,12 @@ html:not([data-theme='lacquer']) .admin :focus-visible {
   outline-offset: 3px;
 }
 
+/* 表单控件的焦点样式交给 .input / 外层胶囊容器，不再额外画矩形框 */
+html:not([data-theme='lacquer']) .admin .input:focus-visible,
+html:not([data-theme='lacquer']) .admin .login__input-wrap input:focus-visible {
+  outline: none;
+}
+
 /* ---------- 舞台与颗粒 ---------- */
 
 html:not([data-theme='lacquer']) .admin__lamp {

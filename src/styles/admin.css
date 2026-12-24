@@ -1098,6 +1098,12 @@
   box-shadow: 0 0 0 3px rgba(182, 59, 44, 0.1);
 }
 
+/* 输入框的焦点样式由边框与光晕表达，不显示浏览器默认的方形轮廓 */
+.admin .input:focus-visible,
+.admin .login__input-wrap input:focus-visible {
+  outline: none;
+}
+
 textarea.input {
   height: auto;
   min-height: 86px;

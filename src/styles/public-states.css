@@ -142,6 +142,11 @@
   color: var(--vf-ink-900);
 }
 
+/* 焦点样式由外层胶囊容器承担，避免输入框内部再画出一圈方框 */
+.paper-card .landing__field .landing__input:focus-visible {
+  outline: none;
+}
+
 .landing__input::placeholder {
   color: rgb(76 69 96 / 0.6);
 }
