@@ -9,11 +9,18 @@ import BoxListView from './BoxListView'
 import ConfirmDialog from './ConfirmDialog'
 import LoginView from './LoginView'
 import { readError } from './admin-utils'
+import type { SiteTheme } from '../lib/theme'
 
 type AuthState = 'checking' | 'guest' | 'authed'
 type View = { name: 'list' } | { name: 'editor'; boxId: number | 'new' }
 
-export default function AdminApp() {
+export default function AdminApp({
+  theme,
+  onThemeChange,
+}: {
+  theme: SiteTheme
+  onThemeChange: (theme: SiteTheme) => void
+}) {
   const reduce = useReducedMotion()
   const [auth, setAuth] = useState<AuthState>('checking')
   const [bootError, setBootError] = useState('')
@@ -143,6 +150,8 @@ export default function AdminApp() {
       <main className="admin-main">
         {view.name === 'list' ? (
           <BoxListView
+            theme={theme}
+            onThemeChange={onThemeChange}
             onCreate={() => setView({ name: 'editor', boxId: 'new' })}
             onEdit={(boxId) => setView({ name: 'editor', boxId })}
             notify={notify}

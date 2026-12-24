@@ -1,27 +1,57 @@
 import {
   ArrowSquareOut,
+  Check,
   CircleNotch,
   Copy,
   LinkSimple,
+  MoonStars,
   PencilSimple,
   Plus,
+  Sun,
   Warning,
 } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { adminApi, type BoxSummary } from '../lib/api'
+import type { SiteTheme } from '../lib/theme'
 import WaxSeal from '../components/WaxSeal'
 import { copyText, formatDate, formatDateTime, readError, shareUrlFor } from './admin-utils'
 
 type BoxListViewProps = {
+  theme: SiteTheme
+  onThemeChange: (theme: SiteTheme) => void
   onCreate: () => void
   onEdit: (id: number) => void
   notify: (message: string) => void
 }
 
-export default function BoxListView({ onCreate, onEdit, notify }: BoxListViewProps) {
+const THEME_OPTIONS: Array<{
+  value: SiteTheme
+  label: string
+  latin: string
+  description: string
+  icon: typeof Sun
+}> = [
+  {
+    value: 'diffuse',
+    label: '瓷青柔光',
+    latin: 'Diffuse Gradient',
+    description: '浅色光场与霜面卡片',
+    icon: Sun,
+  },
+  {
+    value: 'lacquer',
+    label: '朱漆暗面',
+    latin: 'Lacquer',
+    description: '朱漆、暖灯与信笺纸',
+    icon: MoonStars,
+  },
+]
+
+export default function BoxListView({ theme, onThemeChange, onCreate, onEdit, notify }: BoxListViewProps) {
   const [boxes, setBoxes] = useState<BoxSummary[] | null>(null)
   const [error, setError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
+  const [pendingTheme, setPendingTheme] = useState<SiteTheme | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -43,6 +73,20 @@ export default function BoxListView({ onCreate, onEdit, notify }: BoxListViewPro
     notify(ok ? '分享链接已复制' : '复制失败，请手动选中链接复制')
   }
 
+  const handleThemeSelect = async (next: SiteTheme) => {
+    if (next === theme || pendingTheme) return
+    setPendingTheme(next)
+    try {
+      const saved = await adminApi.updateTheme(next)
+      onThemeChange(saved)
+      notify(`已切换为「${THEME_OPTIONS.find((item) => item.value === saved)?.label ?? saved}」`)
+    } catch (err) {
+      notify(readError(err))
+    } finally {
+      setPendingTheme(null)
+    }
+  }
+
   return (
     <div className="boxes-view">
       <header className="admin-head">
@@ -56,6 +100,43 @@ export default function BoxListView({ onCreate, onEdit, notify }: BoxListViewPro
           新建礼物盒
         </button>
       </header>
+
+      <section className="theme-panel" aria-labelledby="theme-panel-title">
+        <div className="theme-panel__copy">
+          <p className="admin-kicker">APPEARANCE</p>
+          <h2 id="theme-panel-title">页面风格</h2>
+          <p>选一套气质，管理台与收信人看到的前台会一起切换。</p>
+        </div>
+        <div className="theme-panel__options" role="group" aria-label="页面风格">
+          {THEME_OPTIONS.map((option) => {
+            const Icon = option.icon
+            const active = theme === option.value
+            const busy = pendingTheme === option.value
+            return (
+              <button
+                key={option.value}
+                type="button"
+                className={`theme-option${active ? ' theme-option--active' : ''}`}
+                aria-pressed={active}
+                disabled={pendingTheme !== null}
+                onClick={() => void handleThemeSelect(option.value)}
+              >
+                <span className="theme-option__icon" aria-hidden="true">
+                  <Icon size={18} weight="bold" />
+                </span>
+                <span className="theme-option__text">
+                  <strong>{option.label}</strong>
+                  <span>{option.description}</span>
+                  <em>{option.latin}</em>
+                </span>
+                <span className="theme-option__check" aria-hidden="true">
+                  {busy ? <CircleNotch className="spin" size={15} weight="bold" /> : active ? <Check size={15} weight="bold" /> : null}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </section>
 
       {error ? (
         <section className="admin-error" role="alert">

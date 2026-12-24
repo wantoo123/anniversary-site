@@ -14,6 +14,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -167,6 +168,8 @@ func (s *Server) registerRoutes() {
 		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 	})
 
+	s.mux.HandleFunc("GET /api/public/theme", s.handlePublicTheme)
+
 	s.mux.HandleFunc("POST /api/admin/login", s.handleLogin)
 	s.mux.HandleFunc("POST /api/admin/logout", s.handleLogout)
 	s.mux.HandleFunc("GET /api/admin/me", s.handleMe)
@@ -179,6 +182,8 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("POST /api/admin/boxes/{id}/rotate-share", s.requireAuth(s.handleRotateShare))
 	s.mux.HandleFunc("POST /api/admin/boxes/{id}/reset-reads", s.requireAuth(s.handleResetReads))
 	s.mux.HandleFunc("POST /api/admin/uploads", s.requireAuth(s.handleUpload))
+	s.mux.HandleFunc("GET /api/admin/settings", s.requireAuth(s.handleAdminGetSettings))
+	s.mux.HandleFunc("PUT /api/admin/settings", s.requireAuth(s.handleAdminUpdateSettings))
 
 	s.mux.HandleFunc("GET /api/public/boxes/{token}", s.handlePublicBox)
 	s.mux.HandleFunc("POST /api/public/boxes/{token}/visit", s.handleMarkVisited)
@@ -265,7 +270,7 @@ func (s *Server) handleStatic(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if requestPath == "/" || requestPath == "/index.html" || requestPath == "/admin" {
-		s.serveWebFile(w, r, "index.html")
+		s.serveIndex(w, r)
 		return
 	}
 	if s.web == nil {
@@ -295,17 +300,40 @@ func (s *Server) handleStatic(w http.ResponseWriter, r *http.Request) {
 	writeStatic(w, r, name, data, cacheControl)
 }
 
-func (s *Server) serveWebFile(w http.ResponseWriter, r *http.Request, name string) {
+var (
+	htmlTagPattern       = regexp.MustCompile(`(?i)<html\b([^>]*)>`)
+	themeColorTagPattern = regexp.MustCompile(`(<meta\s+name="theme-color"\s+content=")[^"]*(")`)
+)
+
+// serveIndex 在返回 index.html 前写入当前站点风格，避免首屏闪烁。
+func (s *Server) serveIndex(w http.ResponseWriter, r *http.Request) {
 	if s.web == nil {
 		http.NotFound(w, r)
 		return
 	}
-	data, err := fs.ReadFile(s.web, name)
+	data, err := fs.ReadFile(s.web, "index.html")
 	if err != nil {
 		http.Error(w, "frontend is not built", http.StatusServiceUnavailable)
 		return
 	}
-	writeStatic(w, r, name, data, "no-cache")
+	theme, err := getTheme(s.db)
+	if err != nil {
+		s.fail(w, r, err)
+		return
+	}
+	html := string(data)
+	html = htmlTagPattern.ReplaceAllStringFunc(html, func(tag string) string {
+		if strings.Contains(strings.ToLower(tag), "data-theme=") {
+			return tag
+		}
+		return strings.TrimSuffix(tag, ">") + ` data-theme="` + theme + `">`
+	})
+	themeColor := "#f3eef6"
+	if theme == ThemeLacquer {
+		themeColor = "#1a0c0f"
+	}
+	html = themeColorTagPattern.ReplaceAllString(html, `${1}`+themeColor+`${2}`)
+	writeStatic(w, r, "index.html", []byte(html), "no-cache")
 }
 
 func writeStatic(w http.ResponseWriter, r *http.Request, name string, data []byte, cacheControl string) {

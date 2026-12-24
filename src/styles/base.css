@@ -184,7 +184,7 @@ ul {
   transform: translateY(1px) scale(0.99);
 }
 
-/* 基础按钮保留给管理台登录页（原来的火漆红） */
+/* 基础按钮（朱漆暗面默认；前台与瓷青柔光管理台会覆盖为 iris） */
 .btn--primary {
   color: #fdf6e7;
   border: 1px solid rgba(255, 220, 200, 0.22);
@@ -255,7 +255,7 @@ ul {
   --seal-size: clamp(92px, 9.6vw, 126px);
 }
 
-/* 管理台登录页、空状态沿用原来的火漆红 */
+/* 朱漆暗面主题的基础火漆 */
 .wax-seal__disc {
   position: relative;
   display: grid;
@@ -308,7 +308,7 @@ ul {
   font-size: calc(var(--seal-size) * 0.46);
 }
 
-/* 未到启封日期的信封用墨色封蜡（管理台原样式） */
+/* 未到启封日期的信封用墨色封蜡（朱漆暗面原样式） */
 .wax-seal--ink .wax-seal__disc {
   background: radial-gradient(
     circle at 32% 26%,

@@ -13,7 +13,12 @@ import './styles/box.css'
 import './styles/letter.css'
 import './styles/public-states.css'
 import './styles/admin.css'
+import './styles/admin-diffuse.css'
+import './styles/theme-lacquer.css'
 import App from './App.tsx'
+import { applyTheme, initialTheme } from './lib/theme'
+
+applyTheme(initialTheme())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

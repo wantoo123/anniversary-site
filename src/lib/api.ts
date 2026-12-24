@@ -1,4 +1,5 @@
 import type { GiftBlock, GiftBoxInfo, GiftClosing, GiftCover, GiftLetter, PublicGift } from './gift'
+import { normalizeTheme, type SiteTheme } from './theme'
 
 export class ApiError extends Error {
   readonly status: number
@@ -113,6 +114,10 @@ export type AdminBoxInput = {
 }
 
 export const publicApi = {
+  async getTheme(): Promise<SiteTheme> {
+    const data = await request<{ theme?: unknown }>(`/api/public/theme`)
+    return normalizeTheme(data.theme)
+  },
   getBox(token: string): Promise<PublicGift> {
     return request<PublicGift>(`/api/public/boxes/${encodeURIComponent(token)}`)
   },
@@ -161,6 +166,14 @@ export const adminApi = {
   },
   resetReads(id: number): Promise<AdminBox> {
     return sendJson<AdminBox>(`/api/admin/boxes/${id}/reset-reads`, 'POST')
+  },
+  async getTheme(): Promise<SiteTheme> {
+    const data = await request<{ theme?: unknown }>('/api/admin/settings')
+    return normalizeTheme(data.theme)
+  },
+  async updateTheme(theme: SiteTheme): Promise<SiteTheme> {
+    const data = await sendJson<{ theme?: unknown }>('/api/admin/settings', 'PUT', { theme })
+    return normalizeTheme(data.theme)
   },
   async uploadImage(file: File): Promise<string> {
     const form = new FormData()

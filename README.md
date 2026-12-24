@@ -1,25 +1,62 @@
+<div align="center">
+
 # Sealbox · 封信匣
 
 一只封着火漆的信匣：把想说的话写成几封信，封进网页里，交给某个人一封一封拆开。
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Go](https://img.shields.io/badge/Go-1.27%2B-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![Node.js](https://img.shields.io/badge/Node.js-22%2B-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](Dockerfile)
+
+[界面预览](#界面预览) · [功能特性](#功能特性) · [快速开始](#快速开始) · [Docker 部署](#docker-部署) 
+
+</div>
+
+<p align="center">
+  <img src="docs/screenshots/cover-mobile.webp" width="300" alt="Sealbox · 封信匣手机端封面" />
+</p>
+
 收礼的人打开分享链接，先看到一只封了火漆的信封；按下火漆，匣子里躺着几封贴着编号火漆的信。挑一封拆开，信纸上有字、有照片、有点歌条；读完了放回匣中。其中几封可以封上未来的日期，到日子才启封。
 
-现在它是一个**带后端的完整站点**：Go 提供 API、管理后台和静态文件服务，React 前端被内嵌进同一个可执行文件，SQLite 保存礼物盒、信件、分享口令和拆信进度。部署时只需要一个二进制文件和一个数据目录。
+它不只是一个前端模板：**Go + SQLite 后端、管理台和 React 前端被装进同一个可执行文件**。管理台与收信人看到的前台共用一套视觉语言，并可在「瓷青柔光 / 朱漆暗面」两套全站风格之间自由切换；部署时只需要一个二进制文件和一个数据目录。
 
-## 功能
+## 界面预览
 
-- **管理台 `/admin`**：用管理密码登录，新建、编辑、删除多个礼物盒；所有文案、信件、内容块和照片都在网页里管理，保存后立即生效
-- **按口令分享**：每只礼物盒有独立分享链接 `https://你的域名/#口令`；打开不同链接进入不同礼物盒，口令放在 `#` 后，不会出现在 HTTP 请求和 Referer 里
-- **服务器端拆信状态**：是否打开链接、是否进匣、每封信是否已读及已读时间都记录在 SQLite 中；同一链接换设备打开也会同步已拆进度
-- **管理端可查看和重置进度**：礼物盒列表显示已拆 X / Y 封与最近打开时间，编辑器里能看到每封信的已读时间；可以清空拆信记录，或更换分享链接让旧链接立刻失效
-- **日期锁在服务端生效**：未到启封日（按 `APP_TIMEZONE` 计算，默认 `Asia/Shanghai`）的信件，正文不会下发到前端；到日子后页面会自动刷新（最迟约 30 秒，回到页面时立即刷新）
-- **信纸内容块**：正文、引语、胶带照片、点歌条；支持上传 JPG / PNG / WebP / GIF（单张最大 10 MB），也支持填写外部图片地址
-- **延续原来的阅读体验**：口令输入页、加载 / 找不到 / 出错状态、封面、匣中、信纸三层动效，手机优先布局，尊重 `prefers-reduced-motion`
-- **单二进制部署**：`npm run build` 后的 `dist/` 会通过 `go:embed` 打进 Go 程序；SQLite 使用纯 Go 驱动 `modernc.org/sqlite`，不需要 CGO
+> 以下均为手机端（约 390px 宽）的实际页面截图。
+
+| 入口页 | 匣中六封 | 信纸 · 正文、照片与点歌 |
+| :---: | :---: | :---: |
+| ![手机端入口页](docs/screenshots/landing-mobile.webp) | ![手机端匣中六封](docs/screenshots/box-mobile.webp) | ![手机端信纸](docs/screenshots/letter-mobile.webp) |
+| **管理台 · 列表与风格设置** | **管理台 · 编辑器** | **朱漆暗面 · 封面** |
+| ![手机端管理台列表](docs/screenshots/admin-mobile.webp) | ![手机端管理台编辑器](docs/screenshots/admin-editor-mobile.webp) | ![手机端朱漆暗面封面](docs/screenshots/lacquer-mobile.webp) |
+
+## 功能特性
+
+- **管理台 `/admin`** —— 用管理密码登录，新建、编辑、删除多个礼物盒；所有文案、信件、内容块和照片都在网页里管理，保存后立即生效。
+- **全站风格切换** —— 管理台可选「瓷青柔光（Diffuse Gradient）」或「朱漆暗面（Lacquer）」，前台与管理台一起切换；选择保存在服务端，换设备同样生效。
+- **按口令分享** —— 每只礼物盒有独立分享链接 `https://你的域名/#口令`。口令放在 `#` 后，不会出现在 HTTP 请求和 Referer 里。
+- **服务器端拆信状态** —— 是否打开链接、是否进匣、每封信是否已读及已读时间都记录在 SQLite 中；同一链接换设备打开也会同步已拆进度。
+- **进度可查可重置** —— 管理端列表显示「已拆 X / Y 封」与最近打开时间，编辑器里能看到每封信的已读时间；可以清空拆信记录，或更换分享链接让旧链接立刻失效。
+- **日期锁在服务端生效** —— 未到启封日（按 `APP_TIMEZONE` 计算，默认 `Asia/Shanghai`）的信件，正文不会下发到前端；到日子后页面会自动刷新（最迟约 30 秒，回到页面时立即刷新）。
+- **信纸内容块** —— 正文、引语、胶带照片、点歌条；支持上传 JPG / PNG / WebP / GIF（单张最大 10 MB），也支持填写外部图片地址。
+- **完整的阅读体验** —— 口令入口页、加载 / 找不到 / 出错状态、封面、匣中、信纸三层动效；手机优先布局，尊重 `prefers-reduced-motion`。
+- **单二进制部署** —— `npm run build` 后的 `dist/` 通过 `go:embed` 打进 Go 程序；SQLite 使用纯 Go 驱动 `modernc.org/sqlite`，无需 CGO。
+
+## 技术栈
+
+| 层级 | 技术 |
+| --- | --- |
+| 前端 | React 19 · TypeScript · Vite 8 · Motion · Phosphor Icons |
+| 样式 | 手写 CSS 设计令牌与响应式布局；Noto Serif SC、EB Garamond、霞鹜文楷 |
+| 后端 | Go 1.27 标准库 `net/http` |
+| 数据库 | SQLite（`modernc.org/sqlite`，纯 Go 无 CGO） |
+| 部署 | `go:embed` 单二进制 · Docker 多阶段构建（Alpine + 非 root 用户） |
 
 ## 快速开始
 
-环境要求：Go 1.27+、Node.js 22+。
+环境要求：**Go 1.27+**、**Node.js 22+**。
 
 ```bash
 npm install
@@ -37,8 +74,10 @@ $env:ADMIN_PASSWORD="换成你的强密码"; go run .
 
 启动后打开：
 
-- 管理台：<http://localhost:8080/admin>
-- 前台入口：<http://localhost:8080/>
+| 入口 | 地址 |
+| --- | --- |
+| 管理台 | <http://localhost:8080/admin> |
+| 前台入口 | <http://localhost:8080/> |
 
 首次启动会写入一只示例礼物盒（小满 / 见字如面，6 封信），方便直接体验完整流程。不想要示例内容时，首次启动前设置 `SEED_DEMO=false`。
 
@@ -63,11 +102,11 @@ go build -o sealbox .
 ADMIN_PASSWORD="换成你的强密码" DATA_DIR=/var/lib/sealbox ./sealbox
 ```
 
-Windows 下 `go build -o sealbox.exe .`。
+Windows 下使用 `go build -o sealbox.exe .`。
 
-### Docker 部署（推荐）
+## Docker 部署
 
-仓库提供多阶段 [Dockerfile](Dockerfile) 与 [docker-compose.yml](docker-compose.yml)：先构建前端，再把前端产物与示例照片内嵌进 Go 二进制，最终基于 Alpine 以非 root 用户（UID 10001）运行；SQLite 数据库与上传图片保存在命名卷 `sealbox-data` 中。
+仓库提供多阶段 [Dockerfile](Dockerfile) 与 [docker-compose.yml](docker-compose.yml)：先构建前端，再把前端产物与示例照片内嵌进 Go 二进制，最终基于 Alpine 以非 root 用户（UID `10001`）运行；SQLite 数据库与上传图片保存在命名卷 `sealbox-data` 中。
 
 ```bash
 cp .env.example .env
@@ -105,7 +144,7 @@ docker run -d --name sealbox --restart unless-stopped \
   sealbox
 ```
 
-容器说明：
+部署说明：
 
 - 容器以 UID `10001` 运行。使用命名卷 `sealbox-data` 时权限会自动处理；如果改成宿主机目录绑定（例如 `./data:/data`），需要确保该目录对 UID `10001` 可写，例如 `sudo chown -R 10001:10001 ./data`。
 - 如果前面还有 Nginx / Caddy 做 HTTPS，可把 Compose 的端口改为 `"127.0.0.1:${HTTP_PORT:-8080}:8080"` 只监听本机，并让代理传递 `X-Forwarded-Proto: https`。
@@ -148,27 +187,6 @@ docker run -d --name sealbox --restart unless-stopped \
 - **单实例运行**：SQLite 使用单连接串行写入，适合个人站点；不要同时启动多个进程共用同一个 `DATA_DIR`。
 - 示例照片会在首次写入示例礼物盒时复制进 `DATA_DIR/uploads/`，之后删除示例礼物盒不影响管理台上传的图片。
 
-### 接口一览
-
-公开接口（通过分享口令访问）：
-
-| 方法与路径 | 说明 |
-| --- | --- |
-| `GET /api/public/boxes/{token}` | 获取礼物盒公开内容、锁定状态与已拆信件 ID |
-| `POST /api/public/boxes/{token}/visit` | 标记「已进匣」 |
-| `POST /api/public/boxes/{token}/letters/{id}/read` | 标记某封信已读（未到启封日返回 409） |
-
-管理接口（需要登录 Cookie）：
-
-| 方法与路径 | 说明 |
-| --- | --- |
-| `POST /api/admin/login` / `POST /api/admin/logout` / `GET /api/admin/me` | 登录、退出、检查会话 |
-| `GET /api/admin/boxes` / `POST /api/admin/boxes` | 列表、新建 |
-| `GET /api/admin/boxes/{id}` / `PUT` / `DELETE` | 读取、保存、删除 |
-| `POST /api/admin/boxes/{id}/rotate-share` | 更换分享口令 |
-| `POST /api/admin/boxes/{id}/reset-reads` | 清空拆信与打开记录 |
-| `POST /api/admin/uploads` | 上传图片（multipart 字段名 `file`） |
-
 ## 隐私与安全边界
 
 - 这是**单管理员**站点：只有一个管理密码，没有多用户、角色或注册功能。
@@ -181,11 +199,11 @@ docker run -d --name sealbox --restart unless-stopped \
 
 ## 测试与检查
 
-```bash
-go test ./server      # 后端集成测试：鉴权、CRUD、日期锁、进度、上传、静态资源
-npm run lint          # ESLint
-npm run build         # 类型检查 + 前端生产构建
-```
+| 命令 | 说明 |
+| --- | --- |
+| `go test ./server` | 后端集成测试：鉴权、CRUD、日期锁、进度、上传、静态资源、风格设置 |
+| `npm run lint` | ESLint |
+| `npm run build` | 类型检查 + 前端生产构建 |
 
 ## 目录结构
 
@@ -195,6 +213,7 @@ Dockerfile              多阶段构建：前端 → Go 二进制 → Alpine 运
 docker-compose.yml      Compose 服务、端口、命名卷与健康检查
 .env.example            Compose 环境变量模板（复制为 .env 后修改密码）
 .dockerignore           Docker 构建上下文忽略列表
+docs/screenshots/       README 手机端界面预览截图
 server/
 ├─ server.go            配置、路由、静态文件与错误响应
 ├─ db.go                SQLite 打开与建表
@@ -202,11 +221,13 @@ server/
 ├─ auth.go              管理密码登录、会话 Cookie、登录限流
 ├─ admin.go             管理端接口
 ├─ public.go            公开接口与日期锁
+├─ theme.go             全站风格设置的读取、校验与接口
 ├─ uploads.go           图片校验、保存与读取
 ├─ validation.go        字段修剪与校验
 ├─ seed.go              首次启动示例礼物盒
 ├─ types.go             JSON 数据结构
-└─ server_test.go       后端集成测试
+├─ server_test.go       后端集成测试
+└─ theme_test.go        风格设置测试
 content/
 └─ photos/              示例礼物盒内置照片（仅首次启动使用）
 src/
@@ -214,14 +235,14 @@ src/
 ├─ PublicApp.tsx        前台：口令解析、加载状态、拆信进度同步
 ├─ admin/               管理台：登录、列表、编辑器、内容块、确认框
 ├─ components/          封面、匣中、信封、信纸、火漆印等前台组件
-├─ lib/                 API 客户端、类型与工具
-├─ styles/              设计令牌、前台样式与管理台样式
+├─ lib/                 API 客户端、类型、主题与工具
+├─ styles/              设计令牌、前台/管理台样式与两套主题
 └─ main.tsx
 data/                   运行时生成（已忽略）：sealbox.db 与 uploads/
 dist/                   前端构建产物（已忽略，编译 Go 前需要存在）
 ```
 
-## 素材与许可
+## 素材与致谢
 
 - 示例照片（Unsplash License，经裁切与调色）：
   - `content/photos/tea-flowers.jpg`：Vee O
@@ -231,4 +252,9 @@ dist/                   前端构建产物（已忽略，编译 Go 前需要存�
   - `content/photos/sunset-sea.jpg`：Kelly Sikkema
 - 字体：Noto Serif SC、LXGW WenKai（霞鹜文楷）、EB Garamond，均为 SIL Open Font License 1.1
 - 图标：Phosphor Icons（MIT）
-- 本项目代码：[MIT](LICENSE)
+
+## 许可证
+
+本项目代码以 [MIT](LICENSE) 许可发布。
+
+如果这个项目帮你把想说的话送出去了，欢迎点个 ⭐。
